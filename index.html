@@ -1,0 +1,1518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Excellent Institute - Ultimate Java Programming Masterclass</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            /* Clean JAVA AMBER / TERRACOTTA Palette (Matches Excellent Institute Card System) */
+            --primary: #c2410c;
+            --primary-dark: #9a3412;
+            --primary-light: #ffedd5;
+            --primary-soft: #fff7ed;
+            --accent: #ea580c;
+            --surface: #ffffff;
+            --background: #f8fafc;
+            --text-main: #0f172a;
+            --text-body: #334155;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+            --shadow-md: 0 4px 14px rgba(15, 23, 42, 0.07);
+            --shadow-lg: 0 12px 24px rgba(15, 23, 42, 0.12);
+            --radius: 14px;
+            --header-h: 56px;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            background-color: var(--background);
+            color: var(--text-main);
+            height: 100vh;
+            height: 100dvh;
+            overflow: hidden;
+            letter-spacing: -0.01em;
+        }
+
+        ::-webkit-scrollbar { width: 7px; height: 7px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #fdba74; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
+        /* Top Reading Progress Bar */
+        .progress-container {
+            width: 100%; height: 3px; background: var(--border);
+            position: relative; z-index: 45; flex-shrink: 0;
+        }
+        .progress-bar {
+            height: 100%; width: 0%;
+            background: linear-gradient(90deg, var(--primary-dark), var(--accent), #f59e0b);
+            transition: width 0.15s ease-out;
+        }
+
+        /* --- Header --- */
+        .header {
+            height: var(--header-h);
+            display: flex; justify-content: space-between; align-items: center;
+            gap: 10px; padding: 0 18px; background-color: var(--surface);
+            border-bottom: 1px solid var(--border); z-index: 40; flex-shrink: 0;
+        }
+
+        .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+
+        .toggle-btn {
+            background: transparent; border: 1px solid transparent; color: var(--text-main);
+            cursor: pointer; width: 38px; height: 38px; border-radius: 8px;
+            display: inline-flex; align-items: center; justify-content: center;
+            transition: background 0.2s ease; flex-shrink: 0;
+        }
+        .toggle-btn:hover { background-color: var(--primary-light); color: var(--primary); }
+
+        .brand img.logo {
+            width: 34px; height: 34px; border-radius: 50%; object-fit: cover;
+            border: 2px solid var(--accent); cursor: pointer; flex-shrink: 0;
+        }
+
+        .brand h2 {
+            margin: 0; color: var(--primary); font-size: 1.1rem; font-weight: 800;
+            cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+
+        .action-btns { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+        .action-btns button {
+            background-color: var(--background); color: var(--text-main);
+            border: 1px solid var(--border); padding: 8px 14px; border-radius: 999px;
+            cursor: pointer; font-weight: 700; font-size: 0.84rem; font-family: inherit;
+            transition: all 0.18s ease; display: inline-flex; align-items: center; gap: 6px;
+            white-space: nowrap;
+        }
+        .action-btns button:hover { border-color: var(--accent); color: var(--primary); transform: translateY(-1px); }
+
+        .mode-toggle-btn {
+            background: linear-gradient(135deg, var(--primary-dark), var(--accent)) !important;
+            color: #ffffff !important; border: none !important;
+        }
+        .mode-toggle-btn:hover { opacity: 0.92; color: #ffffff !important; }
+
+        /* --- Sidebar & Layout --- */
+        .main-container { display: flex; flex: 1; overflow: hidden; position: relative; }
+
+        .drawer-backdrop {
+            display: none; position: fixed; inset: 0;
+            background: rgba(15, 23, 42, 0.45); backdrop-filter: blur(2px); z-index: 900;
+        }
+        .drawer-backdrop.show { display: block; }
+
+        .sidebar {
+            width: 275px; background-color: var(--surface); border-right: 1px solid var(--border);
+            padding: 16px 12px 24px 12px; overflow-y: auto; overflow-x: hidden; flex-shrink: 0;
+            display: flex; flex-direction: column; gap: 4px;
+            transition: width 0.25s ease, transform 0.25s ease, opacity 0.2s ease;
+        }
+        .sidebar.collapsed { width: 0; padding: 16px 0; border-right: none; opacity: 0; }
+
+        #nav-container { display: flex; flex-direction: column; gap: 4px; }
+
+        .nav-label {
+            font-size: 0.72rem; text-transform: uppercase; font-weight: 800;
+            color: var(--text-muted); letter-spacing: 0.06em; padding: 6px 10px; white-space: nowrap;
+        }
+
+        .nav-btn {
+            display: flex; align-items: center; gap: 8px; width: 100%; padding: 10px 12px;
+            border: none; background: transparent; text-align: left; font-size: 0.9rem;
+            font-weight: 600; color: var(--text-body); cursor: pointer;
+            border-radius: 8px; transition: background 0.15s, color 0.15s; white-space: nowrap;
+            overflow: hidden; text-overflow: ellipsis; font-family: inherit;
+        }
+        .nav-btn:hover { background-color: var(--background); color: var(--text-main); }
+        .nav-btn.active { background-color: var(--accent); color: #ffffff; }
+
+        /* --- Content Area --- */
+        .content-area {
+            flex: 1; padding: 28px 36px 70px 36px; overflow-y: auto;
+            background-color: transparent; cursor: grab; scroll-behavior: smooth;
+        }
+        .content-area:active { cursor: grabbing; }
+
+        .content-wrapper {
+            max-width: 980px; margin: 0 auto; background: var(--surface);
+            padding: 32px 38px; border-radius: var(--radius); box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border); animation: fadeIn 0.25s ease forwards;
+            position: relative; z-index: 2;
+        }
+        .content-wrapper.clean-canvas {
+            background: transparent; border: none; box-shadow: none; padding: 0;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+        .note-section { pointer-events: none; }
+        .note-section.allow-select { pointer-events: auto; }
+
+        /* Badges, Chapter Header & Topic Cards */
+        .card-badge {
+            display: inline-block; background: var(--primary-light); color: var(--primary-dark);
+            font-size: 0.74rem; font-weight: 800; padding: 4px 10px; border-radius: 999px;
+            text-transform: uppercase; letter-spacing: 0.04em;
+        }
+        .card-badge.BASICS     { background: #ffedd5; color: #9a3412; }
+        .card-badge.OOP        { background: #e0f2fe; color: #0369a1; }
+        .card-badge.DATA_FILES { background: #dcfce7; color: #166534; }
+        .card-badge.ADVANCED   { background: #ede9fe; color: #5b21b6; }
+
+        .chapter-header {
+            background: var(--surface); padding: 22px 26px; border-radius: var(--radius);
+            box-shadow: var(--shadow-sm); border: 1px solid var(--border);
+            border-left: 6px solid var(--accent); margin-bottom: 18px;
+        }
+        .chapter-header h1 {
+            color: var(--text-main); font-size: 1.75rem; font-weight: 800;
+            margin: 6px 0 0 0; line-height: 1.25; border: none; padding: 0;
+        }
+
+        .topic-card {
+            background: var(--surface); border: 1px solid var(--border);
+            border-radius: var(--radius); padding: 24px 26px; margin-bottom: 18px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .note-section h3 {
+            color: var(--primary); font-size: 1.25rem; font-weight: 700;
+            margin: 0 0 12px 0; border-bottom: 1px solid var(--border); padding-bottom: 10px;
+        }
+        .note-section p, .note-section li {
+            line-height: 1.75; font-size: 1.02rem; color: var(--text-body); margin: 0 0 12px 0;
+        }
+        .note-section ul { padding-left: 20px; margin: 8px 0 14px 0; }
+        .note-section li { margin-bottom: 7px; }
+        .note-section p code, .note-section li code, .note-section td code {
+            background: var(--primary-light); color: var(--primary-dark);
+            padding: 2px 6px; border-radius: 5px; font-family: Consolas, 'Courier New', monospace;
+            font-size: 0.9em;
+        }
+
+        /* Key Syntax / Java Rule Box */
+        .shortcut-box {
+            background-color: var(--primary-soft); border: 1px solid #fed7aa;
+            border-left: 4px solid var(--accent); padding: 12px 16px; margin: 14px 0;
+            border-radius: 0 10px 10px 0; display: flex; flex-wrap: wrap;
+            align-items: center; gap: 8px; font-size: 0.95rem; color: var(--primary-dark);
+        }
+        kbd {
+            background-color: #ffffff; border: 1px solid #cbd5e1; border-bottom: 3px solid #94a3b8;
+            border-radius: 6px; padding: 3px 8px; font-size: 0.88em;
+            font-family: Consolas, 'Courier New', monospace; color: #1e293b; font-weight: 700;
+        }
+
+        /* Responsive Images */
+        .note-section img {
+            width: 100%; max-width: 480px; height: auto; display: block;
+            margin: 18px auto 8px auto; border: 1px solid var(--border);
+            border-radius: 10px; box-shadow: var(--shadow-sm);
+            cursor: zoom-in; pointer-events: auto; transition: transform 0.2s;
+        }
+        .note-section img:hover { transform: scale(1.01); box-shadow: var(--shadow-md); }
+        .img-caption { font-size: 0.84rem; color: var(--text-muted); text-align: center; margin: 0 0 6px 0; font-weight: 500; }
+
+        /* Chapter Bottom Navigation */
+        .chapter-footer-nav {
+            display: flex; justify-content: space-between; align-items: center;
+            gap: 10px; margin-top: 22px; pointer-events: auto; flex-wrap: wrap;
+        }
+        .chapter-nav-btn {
+            background: var(--surface); color: var(--text-main);
+            border: 1px solid var(--border); padding: 10px 18px; border-radius: 10px;
+            font-weight: 700; font-size: 0.88rem; cursor: pointer;
+            transition: all 0.18s ease; box-shadow: var(--shadow-sm);
+            display: inline-flex; align-items: center; gap: 6px; font-family: inherit;
+        }
+        .chapter-nav-btn.primary { background: var(--accent); color: #ffffff; border-color: var(--accent); }
+        .chapter-nav-btn:hover { border-color: var(--accent); color: var(--primary); }
+        .chapter-nav-btn.primary:hover { background: var(--primary-dark); color: #ffffff; }
+
+        /* --- Dashboard Hero & Grid --- */
+        .hero {
+            display: flex; align-items: center; justify-content: space-between;
+            gap: 18px; flex-wrap: wrap; margin-bottom: 24px;
+            background: linear-gradient(135deg, #7c2d12 0%, #c2410c 55%, #ea580c 100%);
+            color: #ffffff; padding: 26px 28px; border-radius: 16px;
+            box-shadow: var(--shadow-md); text-align: left;
+        }
+        .hero h1 { font-size: 1.65rem; color: #ffffff; margin: 0 0 6px 0; }
+        .hero p { color: #ffedd5; font-size: 0.96rem; margin: 0; max-width: 560px; line-height: 1.5; }
+        .hero-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+        .hero-cta {
+            background: #ffffff; color: #9a3412; border: none; padding: 10px 18px;
+            border-radius: 10px; font-weight: 700; font-size: 0.9rem; cursor: pointer; font-family: inherit;
+        }
+        .hero-cta:hover { background: #fff7ed; }
+        .hero-cta.ghost {
+            background: rgba(255, 255, 255, 0.16); color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+        }
+
+        .dash-section-head {
+            display: flex; align-items: baseline; justify-content: space-between;
+            margin: 24px 0 12px 0; gap: 10px; flex-wrap: wrap;
+        }
+        .dash-section-head h2 { margin: 0; font-size: 1.12rem; font-weight: 800; color: var(--text-main); }
+        .dash-section-head span { font-size: 0.84rem; color: var(--text-muted); font-weight: 600; }
+
+        .dashboard-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+            gap: 14px; pointer-events: auto;
+        }
+        .module-card {
+            background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+            padding: 18px 20px; cursor: pointer; transition: transform 0.18s, box-shadow 0.18s, border-color 0.18s;
+            box-shadow: var(--shadow-sm); display: flex; flex-direction: column; gap: 8px;
+        }
+        .module-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); border-color: var(--accent); }
+        .module-card.deep-card { border: 2px solid var(--accent); background: linear-gradient(180deg, #ffffff 0%, #fff7ed 100%); }
+        .module-card-top { display: flex; align-items: center; justify-content: space-between; width: 100%; gap: 6px; }
+        .module-card h3 { margin: 2px 0 0 0; color: var(--text-main); font-size: 1.03rem; line-height: 1.35; }
+        .module-card p { margin: 0; font-size: 0.85rem; color: var(--text-muted); line-height: 1.45; }
+        .track-bar { width: 100%; height: 7px; background: var(--border); border-radius: 999px; overflow: hidden; margin-top: 4px; }
+        .track-bar-fill { height: 100%; background: var(--accent); border-radius: 999px; transition: width 0.3s ease; }
+
+        /* =========================================
+           DEEP MODE (INTERACTIVE JAVA LABS)
+           ========================================= */
+        .deep-progress-wrap {
+            background: var(--background); border: 1px solid var(--border);
+            border-radius: 10px; padding: 10px 12px; margin-bottom: 10px;
+        }
+        .deep-progress-text {
+            display: flex; justify-content: space-between; font-size: 0.78rem;
+            font-weight: 700; color: var(--primary); margin-bottom: 6px;
+        }
+        .deep-progress-track { height: 7px; background: var(--border); border-radius: 99px; overflow: hidden; }
+        .deep-progress-fill { height: 100%; width: 0%; background: var(--accent); border-radius: 99px; transition: width 0.3s ease; }
+
+        .acc-group { display: flex; flex-direction: column; gap: 2px; }
+        .acc-header {
+            display: flex; justify-content: space-between; align-items: center;
+            width: 100%; padding: 9px 11px; margin-top: 4px; border: none;
+            background: var(--background); text-align: left; font-size: 0.82rem;
+            font-weight: 700; color: var(--text-main); cursor: pointer;
+            border-radius: 8px; transition: background 0.15s; font-family: inherit; gap: 6px;
+        }
+        .acc-header:hover, .acc-header.open { background: var(--primary-light); color: var(--primary-dark); }
+        .acc-arrow { font-size: 0.7rem; transition: transform 0.2s ease; flex-shrink: 0; }
+        .acc-header.open .acc-arrow { transform: rotate(90deg); }
+
+        .acc-body {
+            display: none; flex-direction: column; gap: 2px;
+            padding: 4px 0 4px 8px; border-left: 2px solid var(--border); margin-left: 8px;
+        }
+        .acc-body.open { display: flex; }
+        .sub-nav-btn {
+            display: flex; justify-content: space-between; align-items: center; gap: 6px;
+            width: 100%; padding: 8px 10px; border: none; background: transparent;
+            text-align: left; font-size: 0.84rem; font-weight: 500; color: var(--text-body);
+            cursor: pointer; border-radius: 8px; transition: all 0.15s; font-family: inherit;
+        }
+        .sub-nav-btn:hover { background: var(--background); color: var(--text-main); }
+        .sub-nav-btn.active { background: var(--accent); color: #ffffff; font-weight: 600; }
+
+        .deep-inline-bar {
+            display: flex; flex-direction: column; gap: 10px;
+            background: var(--surface); border: 1px solid var(--border);
+            border-radius: 12px; padding: 12px 14px; margin-bottom: 14px;
+            box-shadow: var(--shadow-sm);
+        }
+        .deep-inline-top {
+            display: flex; flex-wrap: wrap; align-items: center;
+            justify-content: space-between; gap: 8px;
+        }
+        .deep-track-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+        .deep-track-pill {
+            padding: 5px 11px; border-radius: 999px; border: 1px solid var(--border);
+            background: var(--background); color: var(--text-body);
+            font-size: 0.78rem; font-weight: 700; cursor: pointer; font-family: inherit;
+        }
+        .deep-track-pill.active { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+        .deep-lesson-select {
+            flex: 1; min-width: 190px; max-width: 100%; padding: 8px 10px;
+            border: 1px solid var(--border); border-radius: 8px;
+            background: var(--background); color: var(--text-main);
+            font-family: inherit; font-size: 0.86rem; font-weight: 600;
+        }
+        .deep-inline-progress {
+            display: flex; align-items: center; gap: 10px;
+            font-size: 0.78rem; font-weight: 700; color: var(--text-muted);
+        }
+        .deep-inline-progress .deep-progress-track { flex: 1; }
+
+        .deep-nav-bar {
+            display: flex; justify-content: space-between; align-items: center;
+            gap: 8px; margin: 0 0 14px 0; flex-wrap: wrap;
+        }
+        .deep-nav-bar.deep-nav-bar-bottom { margin: 18px 0 0 0; }
+        .deep-step-btn {
+            background: var(--surface); color: var(--text-main);
+            border: 1px solid var(--border); padding: 9px 16px; border-radius: 8px;
+            font-weight: 700; font-size: 0.88rem; cursor: pointer;
+            transition: all 0.15s; font-family: inherit;
+        }
+        .deep-step-btn.primary { background: var(--accent); color: #ffffff; border-color: var(--accent); }
+        .deep-step-btn:hover:not(:disabled) { border-color: var(--accent); color: var(--primary); }
+        .deep-step-btn.primary:hover:not(:disabled) { background: var(--primary-dark); color: #ffffff; }
+        .deep-step-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+        .deep-analogy {
+            background: #fefce8; border-left: 4px solid #eab308;
+            padding: 13px 16px; border-radius: 0 10px 10px 0;
+            margin: 16px 0; color: #713f12; font-size: 0.96rem; line-height: 1.65;
+        }
+        .deep-tip-box {
+            background: #f0fdf4; border-left: 4px solid #16a34a;
+            padding: 13px 16px; border-radius: 0 10px 10px 0;
+            margin: 16px 0; color: #14532d; font-size: 0.96rem; line-height: 1.65;
+        }
+
+        .table-scroll {
+            width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch;
+            margin: 16px 0; border: 1px solid var(--border); border-radius: 10px;
+        }
+        .deep-table { width: 100%; border-collapse: collapse; margin: 0; font-size: 0.9rem; min-width: 420px; }
+        .deep-table th { background: var(--primary); color: #ffffff; text-align: left; padding: 10px 13px; font-weight: 700; white-space: nowrap; }
+        .deep-table td { padding: 9px 13px; border-bottom: 1px solid var(--border); color: var(--text-body); }
+        .deep-table tr:last-child td { border-bottom: none; }
+        .deep-table tr:nth-child(even) td { background: var(--background); }
+
+        .deep-code-card {
+            background: #0f172a; border-radius: 12px; overflow: hidden;
+            margin: 18px 0; box-shadow: var(--shadow-md); border: 1px solid #1e293b;
+        }
+        .deep-code-header {
+            display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
+            gap: 8px; padding: 10px 14px; background: #1e293b; color: #cbd5e1;
+            font-size: 0.84rem; font-weight: 700;
+        }
+        .deep-code-actions { display: flex; gap: 6px; }
+        .deep-mini-btn {
+            background: rgba(255, 255, 255, 0.12); color: #f8fafc;
+            border: 1px solid rgba(255, 255, 255, 0.18); padding: 6px 11px;
+            border-radius: 6px; font-size: 0.78rem; font-weight: 700; cursor: pointer; font-family: inherit;
+        }
+        .deep-mini-btn.run-btn { background: var(--accent); border-color: var(--accent); color: #fff; }
+        .deep-mini-btn:hover { filter: brightness(1.12); }
+
+        .deep-code-pre {
+            margin: 0; padding: 15px; overflow-x: auto; -webkit-overflow-scrolling: touch;
+            font-family: Consolas, 'Courier New', monospace; font-size: 0.9rem;
+            line-height: 1.65; color: #e2e8f0; white-space: pre-wrap; word-break: break-word;
+        }
+        .deep-output-box {
+            display: none; background: #020617; border-top: 1px solid #334155;
+            padding: 13px 15px; color: #4ade80; font-family: Consolas, 'Courier New', monospace;
+            font-size: 0.86rem; overflow-x: auto; -webkit-overflow-scrolling: touch;
+        }
+        .deep-output-box.show { display: block; }
+        .deep-output-box pre { margin: 0; white-space: pre-wrap; word-break: break-word; }
+        .deep-dryrun {
+            margin-top: 10px; padding-top: 10px; border-top: 1px dashed #334155;
+            font-family: 'Inter', sans-serif; color: #cbd5e1; font-size: 0.9rem; line-height: 1.6;
+        }
+
+        .deep-exercise-box {
+            background: var(--background); border: 1px solid var(--border);
+            border-left: 4px solid var(--accent); border-radius: 12px;
+            padding: 18px 20px; margin: 20px 0 0 0;
+        }
+        .deep-exercise-box h4 { margin: 0 0 8px 0; color: var(--primary); font-size: 1.06rem; }
+        .deep-blank-code {
+            background: #1e293b; color: #f8fafc; padding: 14px; border-radius: 8px;
+            font-family: Consolas, 'Courier New', monospace; font-size: 0.9rem; line-height: 2;
+            overflow-x: auto; margin: 12px 0; white-space: pre-wrap;
+        }
+        .deep-blank-input {
+            background: #ffffff; color: #0f172a; border: 2px solid #fb923c;
+            border-radius: 5px; padding: 2px 8px; font-family: Consolas, 'Courier New', monospace;
+            font-size: 0.88rem; font-weight: 700; width: 128px; text-align: center; outline: none;
+        }
+        .deep-mcq-opt {
+            display: block; width: 100%; text-align: left; padding: 11px 14px;
+            margin: 8px 0; border: 1px solid var(--border); border-radius: 8px;
+            background: var(--surface); color: var(--text-main); cursor: pointer;
+            font-weight: 600; font-size: 0.93rem; font-family: inherit; transition: all 0.15s;
+        }
+        .deep-mcq-opt:hover:not(:disabled) { border-color: var(--accent); background: var(--primary-soft); }
+        .deep-mcq-opt.correct { background: #dcfce7; border-color: #16a34a; color: #14532d; }
+        .deep-mcq-opt.wrong { background: #fee2e2; border-color: #ef4444; color: #7f1d1d; }
+        .deep-ex-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+        .deep-ex-btns .deep-mini-btn { background: var(--surface); color: var(--text-main); border: 1px solid var(--border); }
+        .deep-ex-feedback { margin-top: 10px; font-weight: 700; font-size: 0.94rem; }
+
+        /* --- Zoomable Lightbox Modal --- */
+        #lightbox {
+            display: none; position: fixed; z-index: 10000; left: 0; top: 0; width: 100%; height: 100%;
+            background-color: rgba(15, 23, 42, 0.9); backdrop-filter: blur(5px);
+            overflow: auto; text-align: center; padding: 50px 20px;
+        }
+        #lightbox img {
+            display: inline-block; vertical-align: middle; max-width: 90%; max-height: 85vh;
+            border-radius: 8px; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            cursor: zoom-in; transition: all 0.3s ease; transform-origin: top center;
+        }
+        #lightbox img.zoomed { max-width: none; max-height: none; width: 140%; cursor: zoom-out; margin-bottom: 50px; }
+
+        .watermark-bg {
+            position: fixed; top: 52%; left: 55%; transform: translate(-50%, -50%);
+            width: 38vw; max-width: 360px; opacity: 0.03; pointer-events: none;
+            z-index: 1; border-radius: 50%; object-fit: cover;
+        }
+
+        /* Clean Single-Chapter Mode inside Flutter SecurePdfViewer (?chapter=N) */
+        body.mobile-chapter-mode .header,
+        body.mobile-chapter-mode #main-sidebar,
+        body.mobile-chapter-mode .drawer-backdrop,
+        body.mobile-chapter-mode .chapter-footer-nav {
+            display: none !important;
+        }
+        body.mobile-chapter-mode .main-container { flex-direction: column; }
+        body.mobile-chapter-mode .content-area { padding: 14px 12px 115px 12px; }
+
+        /* --- Responsive & Print --- */
+        @media (max-width: 768px) {
+            :root { --header-h: 52px; }
+            .header { padding: 0 10px; gap: 6px; }
+            .brand img.logo { width: 30px; height: 30px; }
+            .brand h2 { font-size: 0.96rem; }
+            .action-btns button { padding: 7px 11px; font-size: 0.78rem; }
+
+            .main-container { flex-direction: column; }
+
+            /* Clean 1-row horizontal pill strip for Quick Chapters */
+            .sidebar:not(.deep-sidebar) {
+                width: 100%; height: auto; border-right: none;
+                border-bottom: 1px solid var(--border); flex-direction: row;
+                align-items: center; overflow-x: auto; overflow-y: hidden;
+                padding: 8px 10px; gap: 6px; scrollbar-width: none;
+            }
+            .sidebar:not(.deep-sidebar)::-webkit-scrollbar { display: none; }
+            .sidebar:not(.deep-sidebar) #nav-container { flex-direction: row; gap: 6px; }
+            .sidebar:not(.deep-sidebar).collapsed { height: 0; padding: 0; border: none; opacity: 0; overflow: hidden; }
+            .nav-label { display: none; }
+            .sidebar:not(.deep-sidebar) .nav-btn {
+                width: auto; padding: 6px 12px; font-size: 0.8rem;
+                border-radius: 999px; border: 1px solid var(--border);
+                background: var(--background); margin-top: 0 !important;
+            }
+            .sidebar:not(.deep-sidebar) .nav-btn.active {
+                background: var(--accent); border-color: var(--accent); color: #ffffff;
+            }
+
+            /* Off-canvas Slide-Over Drawer for Deep Mode */
+            .sidebar.deep-sidebar {
+                position: fixed !important; top: var(--header-h); left: 0; bottom: 0;
+                width: 84vw !important; max-width: 310px; height: auto !important;
+                z-index: 950; box-shadow: var(--shadow-lg);
+                flex-direction: column !important; overflow-y: auto !important;
+                overflow-x: hidden !important; transform: translateX(0);
+                padding: 14px 12px 24px 12px !important;
+            }
+            .sidebar.deep-sidebar.collapsed {
+                transform: translateX(-108%); opacity: 0; pointer-events: none;
+            }
+
+            /* Generous bottom clearance for mobile app's floating Save Offline FAB */
+            .content-area { padding: 14px 12px 115px 12px; }
+            .content-wrapper { padding: 18px 16px; }
+            .content-wrapper.clean-canvas { padding: 0; }
+
+            .hero { padding: 18px 16px; margin-bottom: 16px; }
+            .hero h1 { font-size: 1.32rem; }
+            .hero p { font-size: 0.88rem; }
+            .dashboard-grid { grid-template-columns: 1fr; gap: 10px; }
+            .module-card { padding: 15px 16px; }
+
+            .chapter-header { padding: 16px; margin-bottom: 14px; border-left-width: 4px; }
+            .chapter-header h1 { font-size: 1.28rem; }
+
+            .topic-card { padding: 16px; margin-bottom: 14px; border-radius: 12px; }
+            .note-section h3 { font-size: 1.1rem; }
+            .note-section p, .note-section li { font-size: 0.96rem; line-height: 1.7; }
+            .note-section img { max-width: 100%; }
+            .deep-code-pre { font-size: 0.83rem; padding: 12px; }
+            .deep-exercise-box { padding: 15px; }
+
+            .chapter-footer-nav { padding-right: 115px; justify-content: flex-start; }
+            .chapter-nav-btn { padding: 9px 13px; font-size: 0.82rem; }
+
+            .deep-step-btn { padding: 8px 12px; font-size: 0.82rem; }
+            .deep-nav-bar.deep-nav-bar-bottom { justify-content: flex-start; padding-right: 115px; }
+            .deep-nav-bar.deep-nav-bar-bottom .deep-nav-bar-count { display: none; }
+
+            .watermark-bg { width: 70vw; left: 50%; }
+        }
+
+        @media print {
+            html, body, .main-container, .content-area, .content-wrapper {
+                height: auto !important; overflow: visible !important; position: static !important;
+                display: block !important; background-color: transparent !important;
+            }
+            .sidebar, .drawer-backdrop, .header, .action-btns, .dashboard-grid, .hero, .toggle-btn, .progress-container, .chapter-footer-nav, .deep-nav-bar, .deep-inline-bar, .deep-code-actions, .deep-exercise-box, .deep-progress-wrap { display: none !important; }
+            .content-area { padding: 0 !important; margin: 0 !important; border: none !important; }
+            .content-wrapper { margin: 0 !important; padding: 0 !important; box-shadow: none !important; border: none !important; max-width: 100% !important; }
+            .note-section { pointer-events: auto !important; }
+            .topic-card, .chapter-header { border: none !important; padding: 10px 0 !important; box-shadow: none !important; }
+            .deep-output-box { display: block !important; background: #f1f5f9 !important; color: #000 !important; border: 1px solid #000 !important; }
+            .watermark-bg {
+                display: block !important; position: fixed !important; top: 50% !important; left: 50% !important;
+                transform: translate(-50%, -50%) !important; opacity: 0.08 !important; width: 60vw !important;
+                max-width: 600px !important; z-index: -1 !important;
+            }
+            h1 { page-break-before: always; color: #000; padding-top: 20px; }
+            h1:first-of-type { page-break-before: avoid; padding-top: 0; }
+            h3 { color: #000; border-bottom: 1px solid #ccc; page-break-after: avoid; }
+            img { page-break-inside: avoid; border: none; max-width: 100% !important; margin: 15px 0 !important; }
+            p, ul, li, .shortcut-box { page-break-inside: avoid; }
+            .shortcut-box { border: 1px solid #000 !important; background: transparent !important; color: #000 !important; }
+            kbd { border: 1px solid #000 !important; box-shadow: none !important; background: transparent !important; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="progress-container">
+        <div class="progress-bar" id="reading-progress"></div>
+    </div>
+
+    <div class="header">
+        <div class="brand">
+            <button id="sidebar-toggle" class="toggle-btn" onclick="toggleSidebar()" title="Hide/Show Menu">
+                <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"></path>
+                </svg>
+            </button>
+            <img src="excellent institute logo.jpeg" alt="Excellent Institute Logo" class="logo" id="mainLogo" onclick="loadDashboard()" onerror="this.style.display='none'">
+            <h2 onclick="loadDashboard()">Excellent Institute</h2>
+        </div>
+        <div class="action-btns">
+            <button id="mode-toggle-btn" class="mode-toggle-btn" onclick="toggleStudyMode()">🚀 Deep Mode</button>
+            <button onclick="window.print()">🖨️ Print / PDF</button>
+        </div>
+    </div>
+
+    <img src="YOUR_GITHUB_LOGO_URL.png" alt="Watermark" class="watermark-bg" id="watermarkLogo" onerror="this.style.display='none'">
+
+    <div class="main-container">
+        <div id="drawer-backdrop" class="drawer-backdrop" onclick="toggleSidebar()"></div>
+
+        <div class="sidebar" id="main-sidebar">
+            <div class="nav-label">Java Programming Syllabus</div>
+            <button class="nav-btn active" onclick="loadDashboard()" id="home-btn">🏠 Dashboard</button>
+            <div id="nav-container"></div>
+        </div>
+
+        <div class="content-area" id="content-display"></div>
+    </div>
+
+    <div id="lightbox" onclick="closeLightbox(event)">
+        <img id="lightbox-img" src="" alt="Enlarged view" onclick="toggleZoom(event)">
+    </div>
+
+    <script src="java-data.js"></script>
+    <script src="java-deep-data.js"></script>
+
+    <script>
+        const navContainer = document.getElementById('nav-container');
+        const contentDisplay = document.getElementById('content-display');
+        const sidebar = document.getElementById('main-sidebar');
+        const drawerBackdrop = document.getElementById('drawer-backdrop');
+        const progressBar = document.getElementById('reading-progress');
+
+        let currentMode = 'standard';   // 'standard' | 'deep'
+        let currentView = 'dashboard';  // 'dashboard' | 'chapter' | 'deep'
+        let currentChapterIdx = -1;
+        let activeTrackFilter = 'ALL';  // 'ALL' | 'BASICS' | 'OOP' | 'DATA_FILES' | 'ADVANCED'
+        let flatDeepLessons = [];
+        let currentDeepIdx = 0;
+        const DEEP_STORAGE_KEY = 'ei_java_deep_completed_v1';
+
+        const TRACK_LABELS = {
+            BASICS: 'Core Java',
+            OOP: 'OOP Mastery',
+            DATA_FILES: 'Collections & I/O',
+            ADVANCED: 'Advanced Java'
+        };
+
+        // Detect if running inside Excellent Institute Mobile App
+        function isMobileApp() {
+            const search = window.location.search || '';
+            const hash = window.location.hash || '';
+            let storedFlag = false;
+            try { storedFlag = sessionStorage.getItem('excellent_mobile_app') === 'true'; } catch (e) {}
+            const detected = !!(
+                window.isExcellentMobileApp ||
+                storedFlag ||
+                hash.includes('admin') ||
+                search.includes('target=') ||
+                search.includes('chapter=')
+            );
+            if (detected) {
+                try { sessionStorage.setItem('excellent_mobile_app', 'true'); } catch (e) {}
+            }
+            return detected;
+        }
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function stripHtmlForApp(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/<br\s*\/?>/gi, '\n')
+                .replace(/<\/(p|div|li|tr)>/gi, '\n')
+                .replace(/<[^>]+>/g, '')
+                .replace(/&lt;/g, '<')
+                .replace(/&gt;/g, '>')
+                .replace(/&amp;/g, '&')
+                .replace(/&quot;/g, '"')
+                .replace(/&#39;/g, "'")
+                .replace(/\n{3,}/g, '\n\n')
+                .trim();
+        }
+
+        function getTotalDeepLessonsCount() {
+            return (typeof javaDeepData !== 'undefined' && Array.isArray(javaDeepData))
+                ? javaDeepData.reduce((sum, m) => sum + (m.lessons ? m.lessons.length : 0), 0)
+                : 0;
+        }
+
+        function buildDeepChapter13() {
+            if (typeof javaDeepData === 'undefined' || !Array.isArray(javaDeepData) || !javaDeepData.length) return null;
+            const allTopics = [];
+
+            javaDeepData.forEach(mod => {
+                (mod.lessons || []).forEach(lesson => {
+                    const textParts = [];
+                    const codeParts = [];
+
+                    if (lesson.intro) textParts.push(stripHtmlForApp(lesson.intro));
+                    if (lesson.analogy) textParts.push(`Think of it like this: ${stripHtmlForApp(lesson.analogy)}`);
+
+                    (lesson.sections || []).forEach(sec => {
+                        if (sec.heading) textParts.push(`[${stripHtmlForApp(sec.heading)}]`);
+                        if (sec.text) textParts.push(stripHtmlForApp(sec.text));
+                        if (sec.bullets && sec.bullets.length) {
+                            textParts.push(sec.bullets.map(b => `• ${stripHtmlForApp(b)}`).join('\n'));
+                        }
+                        if (sec.table && sec.table.rows) {
+                            const headers = (sec.table.headers || []).map(stripHtmlForApp).join(' | ');
+                            const rows = sec.table.rows.map(r => r.map(stripHtmlForApp).join(' | ')).join('\n');
+                            textParts.push(`${headers}\n${rows}`);
+                        }
+                        if (sec.code) {
+                            let block = `${sec.codeTitle || 'Java Code Lab'}\n${sec.code}`;
+                            if (sec.output !== undefined) block += `\n\nOutput:\n${sec.output}`;
+                            codeParts.push(block);
+                        }
+                        if (sec.dryRun) textParts.push(`Dry Run: ${stripHtmlForApp(sec.dryRun)}`);
+                        if (sec.tip) textParts.push(`Pro Tip: ${stripHtmlForApp(sec.tip)}`);
+                    });
+
+                    if (lesson.exercise) {
+                        const ex = lesson.exercise;
+                        let exText = `Practice Check: ${stripHtmlForApp(ex.prompt)}`;
+                        if (ex.type === 'blank' && ex.template) {
+                            let solved = ex.template;
+                            (ex.answers || []).forEach((ans, i) => {
+                                solved = solved.replace(`___${i}___`, ans);
+                            });
+                            exText += `\nAnswer: ${solved}`;
+                        } else if (ex.type === 'mcq' && ex.options) {
+                            exText += `\nAnswer: ${ex.options[ex.correctIndex]}`;
+                            if (ex.explanation) exText += ` — ${stripHtmlForApp(ex.explanation)}`;
+                        }
+                        textParts.push(exText);
+                    }
+
+                    allTopics.push({
+                        heading: `[${mod.moduleTitle}] ${lesson.title}`,
+                        text: textParts.join('\n\n'),
+                        shortcut: codeParts.join('\n\n----------------\n\n')
+                    });
+                });
+            });
+
+            return {
+                id: "chapter13",
+                title: "Chapter 13: Deep Mode (Interactive Java Coding Labs)",
+                isDeepMode: true,
+                topics: allTopics
+            };
+        }
+
+        // Hydrate Chapter 13 inside javaBookData so Flutter's Offline PDF Builder gets every Deep Mode lesson
+        if (typeof javaBookData !== 'undefined' && Array.isArray(javaBookData)) {
+            const deepChapter = buildDeepChapter13();
+            if (deepChapter) {
+                const existingIdx = javaBookData.findIndex(ch => ch.id === 'chapter13' || ch.isDeepMode);
+                if (existingIdx !== -1) {
+                    javaBookData[existingIdx] = { ...javaBookData[existingIdx], ...deepChapter };
+                } else {
+                    javaBookData.push(deepChapter);
+                }
+            }
+            window.javaBookData = javaBookData;
+        }
+
+        // Universal Data Hook for Flutter Offline PDF Builder
+        function getCourseData() {
+            return typeof javaBookData !== 'undefined' ? javaBookData : null;
+        }
+
+        function buildStandardSidebarButtons() {
+            navContainer.innerHTML = '';
+            const totalDeep = getTotalDeepLessonsCount();
+            javaBookData.forEach((chapter, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'nav-btn note-nav-btn';
+
+                if (chapter.isDeepMode) {
+                    btn.style.cssText = 'margin-top: 6px; background: var(--primary-light); color: var(--primary-dark); font-weight: 700;';
+                    btn.innerHTML = `🚀 Deep Mode (${totalDeep || 40})`;
+                } else {
+                    const icon = index < 6 ? '☕' : '⚙️';
+                    btn.innerHTML = `${icon} ${chapter.title.split(':')[0]}`;
+                }
+
+                btn.title = chapter.title;
+                btn.onclick = () => loadContent(index, btn);
+                navContainer.appendChild(btn);
+            });
+        }
+
+        function initApp() {
+            isMobileApp();
+            if (typeof javaBookData === 'undefined') {
+                contentDisplay.innerHTML = `<h2 style="color:#dc2626; text-align:center; padding:50px;">Awaiting Data File (java-data.js)...</h2>`;
+                return;
+            }
+
+            buildStandardSidebarButtons();
+
+            // When opened with ?chapter=N from Mobile App (SecurePdfViewer), open it directly
+            const chParam = new URLSearchParams(window.location.search).get('chapter');
+            if (chParam !== null && chParam !== '') {
+                document.body.classList.add('mobile-chapter-mode');
+                const chIdx = parseInt(chParam, 10);
+                const deepIdx = javaBookData.findIndex(ch => ch.isDeepMode);
+                if (!isNaN(chIdx) && (javaBookData[chIdx] || (deepIdx !== -1 && chIdx >= deepIdx))) {
+                    const btns = document.querySelectorAll('.note-nav-btn');
+                    loadContent(chIdx, btns[chIdx] || null);
+                    return;
+                }
+            }
+
+            loadDashboard();
+        }
+
+        function syncDrawerBackdrop() {
+            if (!drawerBackdrop) return;
+            const show = window.innerWidth <= 768 && sidebar.classList.contains('deep-sidebar') && !sidebar.classList.contains('collapsed');
+            drawerBackdrop.classList.toggle('show', show);
+        }
+
+        function toggleSidebar() {
+            sidebar.classList.toggle('collapsed');
+            syncDrawerBackdrop();
+        }
+
+        function loadEntryScreen() {
+            loadDashboard();
+        }
+
+        function loadDashboard() {
+            if (currentMode === 'deep') {
+                currentMode = 'standard';
+                const modeBtn = document.getElementById('mode-toggle-btn');
+                if (modeBtn) modeBtn.innerHTML = '🚀 Deep Mode';
+                sidebar.classList.remove('deep-sidebar');
+                restoreStandardSidebar();
+            }
+            currentView = 'dashboard';
+            currentChapterIdx = -1;
+            syncDrawerBackdrop();
+
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById('home-btn')?.classList.add('active');
+            progressBar.style.width = '0%';
+
+            const deepIdx = javaBookData.findIndex(ch => ch.isDeepMode);
+            const totalDeep = getTotalDeepLessonsCount() || 40;
+            const doneDeep = getCompletedLessons().length;
+            const pctDeep = totalDeep ? Math.min(100, Math.round((doneDeep / totalDeep) * 100)) : 0;
+
+            let html = `
+            <div class="content-wrapper clean-canvas allow-select">
+                <div class="hero">
+                    <div>
+                        <h1>Java Programming Masterclass</h1>
+                        <p>Master Core Java, Object-Oriented Programming (OOP), Data Structures &amp; Collections, File Handling, Exceptions, Lambdas &amp; Multithreading — in 12 crystal-clear chapters + ${totalDeep} interactive coding labs.</p>
+                    </div>
+                    <div class="hero-actions">
+                        <button class="hero-cta" onclick="document.querySelectorAll('.note-nav-btn')[0]?.click()">☕ Start Chapter 1</button>
+                        <button class="hero-cta ghost" onclick="document.querySelectorAll('.note-nav-btn')[6]?.click()">⚙️ OOP Mastery</button>
+                        ${deepIdx !== -1 ? `<button class="hero-cta ghost" onclick="document.querySelectorAll('.note-nav-btn')[${deepIdx}]?.click()">🚀 ${totalDeep} Java Labs</button>` : ''}
+                    </div>
+                </div>
+
+                <div class="dash-section-head">
+                    <h2>☕ Part A: Core Java Fundamentals</h2>
+                    <span>Chapters 1–6</span>
+                </div>
+                <div class="dashboard-grid">`;
+
+            javaBookData.forEach((chapter, index) => {
+                if (chapter.isDeepMode || index >= 6) return;
+                const num = String(index + 1).padStart(2, '0');
+                const cleanTitle = (chapter.title.split(':')[1] || chapter.title).trim();
+                const previewTopics = (chapter.topics || []).map(t => t.heading).slice(0, 2).join(' • ');
+
+                html += `
+                    <div class="module-card" onclick="document.querySelectorAll('.note-nav-btn')[${index}].click()">
+                        <div class="module-card-top">
+                            <span class="card-badge BASICS">Chapter ${num}</span>
+                            <span style="font-size:0.8rem; color:var(--text-muted); font-weight:600;">${chapter.topics.length} Topics →</span>
+                        </div>
+                        <h3>${escapeHtml(cleanTitle)}</h3>
+                        <p>${escapeHtml(previewTopics)}</p>
+                    </div>`;
+            });
+
+            html += `</div>
+                <div class="dash-section-head">
+                    <h2>⚙️ Part B: OOP, Collections, Files &amp; Modern Java</h2>
+                    <span>Chapters 7–12</span>
+                </div>
+                <div class="dashboard-grid">`;
+
+            javaBookData.forEach((chapter, index) => {
+                if (chapter.isDeepMode || index < 6) return;
+                const num = String(index + 1).padStart(2, '0');
+                const cleanTitle = (chapter.title.split(':')[1] || chapter.title).trim();
+                const previewTopics = (chapter.topics || []).map(t => t.heading).slice(0, 2).join(' • ');
+
+                html += `
+                    <div class="module-card" onclick="document.querySelectorAll('.note-nav-btn')[${index}].click()">
+                        <div class="module-card-top">
+                            <span class="card-badge OOP">Chapter ${num}</span>
+                            <span style="font-size:0.8rem; color:var(--text-muted); font-weight:600;">${chapter.topics.length} Topics →</span>
+                        </div>
+                        <h3>${escapeHtml(cleanTitle)}</h3>
+                        <p>${escapeHtml(previewTopics)}</p>
+                    </div>`;
+            });
+
+            html += `</div>`;
+
+            if (deepIdx !== -1 && javaBookData[deepIdx]) {
+                const modCount = (typeof javaDeepData !== 'undefined') ? javaDeepData.length : 8;
+                html += `
+                <div class="dash-section-head">
+                    <h2>🚀 Deep Mode Interactive Java Coding Labs</h2>
+                    <span>${doneDeep} / ${totalDeep} Completed</span>
+                </div>
+                <div class="dashboard-grid" style="grid-template-columns: 1fr;">
+                    <div class="module-card deep-card" onclick="document.querySelectorAll('.note-nav-btn')[${deepIdx}].click()">
+                        <div class="module-card-top">
+                            <span class="card-badge BASICS">Deep Mode • ${modCount} Modules</span>
+                            <span style="font-size:0.82rem; color:var(--primary); font-weight:700;">${pctDeep}% Done →</span>
+                        </div>
+                        <h3>${escapeHtml(javaBookData[deepIdx].title)}</h3>
+                        <p>Interactive dry-run Java code labs with step-by-step memory breakdowns, copy-ready programs, and hands-on coding exercises covering JVM basics, Strings, Arrays, Methods, OOP, Exceptions, File I/O, Collections, Generics, Lambdas &amp; Threads across ${totalDeep} lessons.</p>
+                        <div class="track-bar"><div class="track-bar-fill" style="width:${pctDeep}%"></div></div>
+                    </div>
+                </div>`;
+            }
+
+            html += `</div>`;
+            contentDisplay.innerHTML = html;
+            contentDisplay.scrollTop = 0;
+        }
+
+        function loadContent(index, clickedBtn) {
+            const deepIdx = javaBookData.findIndex(ch => ch.isDeepMode);
+            const chapter = javaBookData[index];
+
+            // Chapter 13 (Deep Mode) opens Deep Mode directly
+            if ((chapter && chapter.isDeepMode) || (!chapter && deepIdx !== -1 && index >= deepIdx && typeof javaDeepData !== 'undefined')) {
+                if (currentMode === 'deep' && currentView === 'deep' && index === deepIdx) {
+                    return; // Prevent duplicate Flutter WebView calls from resetting scroll
+                }
+                if (currentMode !== 'deep') toggleStudyMode();
+                if (deepIdx !== -1 && index > deepIdx && flatDeepLessons.length) {
+                    const targetLesson = flatDeepLessons.findIndex(l => l.mIdx === (index - deepIdx - 1));
+                    if (targetLesson !== -1) loadDeepLesson(targetLesson);
+                }
+                return;
+            }
+            if (!chapter) return;
+
+            // Stop duplicate WebView calls from wiping DOM and jumping scroll back to top
+            if (
+                currentMode === 'standard' &&
+                currentView === 'chapter' &&
+                currentChapterIdx === index &&
+                contentDisplay.querySelector('.chapter-header')
+            ) {
+                return;
+            }
+
+            // Switch cleanly back from Deep Mode if a standard chapter is opened
+            if (currentMode === 'deep') {
+                currentMode = 'standard';
+                const modeBtn = document.getElementById('mode-toggle-btn');
+                if (modeBtn) modeBtn.innerHTML = '🚀 Deep Mode';
+                sidebar.classList.remove('deep-sidebar');
+                restoreStandardSidebar();
+                clickedBtn = document.querySelectorAll('.note-nav-btn')[index];
+            }
+
+            currentView = 'chapter';
+            currentChapterIdx = index;
+            progressBar.style.width = '0%';
+
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            const activeBtn = clickedBtn || document.querySelectorAll('.note-nav-btn')[index];
+            if (activeBtn) activeBtn.classList.add('active');
+
+            const standardCount = javaBookData.filter(ch => !ch.isDeepMode).length;
+            const partBadge = index < 6 ? 'BASICS' : 'OOP';
+
+            let htmlContent = `
+            <div class="content-wrapper clean-canvas">
+                <div class="note-section allow-select">
+                    <div class="chapter-header">
+                        <span class="card-badge ${partBadge}">Chapter ${index + 1} of ${standardCount} • ${chapter.topics.length} Topics</span>
+                        <h1>${escapeHtml(chapter.title)}</h1>
+                    </div>`;
+
+            chapter.topics.forEach((topic, tIdx) => {
+                htmlContent += `<div class="topic-card">`;
+                htmlContent += `<h3>${index + 1}.${tIdx + 1} ${escapeHtml(topic.heading)}</h3>`;
+                htmlContent += `<p>${topic.text}</p>`;
+
+                if (topic.shortcut) {
+                    htmlContent += `
+                    <div class="shortcut-box">
+                        <strong>☕ Key Syntax / Rule:</strong> <kbd>${escapeHtml(topic.shortcut)}</kbd>
+                    </div>`;
+                }
+
+                if (topic.imgSrc) {
+                    htmlContent += `<img src="${topic.imgSrc}" alt="${escapeHtml(topic.heading)}" onclick="openLightbox(this.src)" onerror="this.style.display='none'; this.nextElementSibling.style.display='none';">`;
+                    htmlContent += `<div class="img-caption">Figure ${index + 1}.${tIdx + 1}: ${escapeHtml(topic.heading)} (Tap to zoom)</div>`;
+                }
+                htmlContent += `</div>`;
+            });
+
+            // Footer Navigation (hidden in ?chapter=N mobile-chapter-mode)
+            htmlContent += `<div class="chapter-footer-nav">`;
+            if (index > 0) {
+                htmlContent += `<button class="chapter-nav-btn" onclick="document.querySelectorAll('.note-nav-btn')[${index - 1}].click()">❮ Previous</button>`;
+            } else {
+                htmlContent += `<button class="chapter-nav-btn" onclick="loadDashboard()">🏠 Dashboard</button>`;
+            }
+            if (index < javaBookData.length - 1) {
+                const nextCh = javaBookData[index + 1];
+                htmlContent += `<button class="chapter-nav-btn primary" onclick="document.querySelectorAll('.note-nav-btn')[${index + 1}].click()">${nextCh?.isDeepMode ? 'Deep Mode 🚀' : 'Next Chapter ❯'}</button>`;
+            } else {
+                htmlContent += `<button class="chapter-nav-btn primary" onclick="loadDashboard()">🎉 Finish</button>`;
+            }
+            htmlContent += `</div>`;
+
+            htmlContent += `</div></div>`;
+
+            contentDisplay.innerHTML = htmlContent;
+            contentDisplay.scrollTop = 0;
+
+            if (window.innerWidth <= 768) {
+                sidebar.classList.add('collapsed');
+                syncDrawerBackdrop();
+            }
+        }
+
+        // Update Top Progress Bar on Scroll
+        contentDisplay.addEventListener('scroll', () => {
+            const st = contentDisplay.scrollTop;
+            const sh = contentDisplay.scrollHeight - contentDisplay.clientHeight;
+            progressBar.style.width = sh > 0 ? ((st / sh) * 100) + '%' : '0%';
+        });
+
+        function openLightbox(src) {
+            const img = document.getElementById('lightbox-img');
+            img.src = src;
+            img.classList.remove('zoomed');
+            document.getElementById('lightbox').style.display = 'block';
+        }
+
+        function closeLightbox(e) {
+            if (e.target.id === 'lightbox') {
+                document.getElementById('lightbox').style.display = 'none';
+            }
+        }
+
+        function toggleZoom(e) {
+            e.stopPropagation();
+            e.target.classList.toggle('zoomed');
+        }
+
+        // Drag to scroll logic
+        let isDown = false, startY, scrollTop;
+
+        contentDisplay.addEventListener('mousedown', (e) => {
+            if (
+                e.target.closest('.module-card') ||
+                e.target.closest('.chapter-nav-btn') ||
+                e.target.closest('.deep-exercise-box') ||
+                e.target.closest('.deep-code-card') ||
+                e.target.closest('.deep-inline-bar') ||
+                e.target.closest('.deep-nav-bar') ||
+                ['IMG', 'INPUT', 'BUTTON', 'TEXTAREA', 'CODE', 'PRE', 'SELECT', 'OPTION'].includes(e.target.tagName)
+            ) return;
+            isDown = true;
+            startY = e.pageY - contentDisplay.offsetTop;
+            scrollTop = contentDisplay.scrollTop;
+            let noteSec = contentDisplay.querySelector('.note-section');
+            if (noteSec) noteSec.classList.remove('allow-select');
+        });
+
+        contentDisplay.addEventListener('mouseleave', () => {
+            isDown = false;
+            let noteSec = contentDisplay.querySelector('.note-section');
+            if (noteSec) noteSec.classList.add('allow-select');
+        });
+
+        contentDisplay.addEventListener('mouseup', () => {
+            isDown = false;
+            let noteSec = contentDisplay.querySelector('.note-section');
+            if (noteSec) noteSec.classList.add('allow-select');
+        });
+
+        contentDisplay.addEventListener('mousemove', (e) => {
+            if (!isDown) return;
+            e.preventDefault();
+            const y = e.pageY - contentDisplay.offsetTop;
+            const walk = (y - startY) * 2;
+            contentDisplay.scrollTop = scrollTop - walk;
+        });
+
+        // ==========================================================
+        // 🚀 DEEP MODE ENGINE (INTERACTIVE JAVA CODING LABS)
+        // ==========================================================
+        function getCompletedLessons() {
+            try { return JSON.parse(localStorage.getItem(DEEP_STORAGE_KEY) || '[]'); }
+            catch (e) { return []; }
+        }
+
+        function markLessonComplete(lessonId) {
+            const done = getCompletedLessons();
+            if (!done.includes(lessonId)) {
+                done.push(lessonId);
+                try { localStorage.setItem(DEEP_STORAGE_KEY, JSON.stringify(done)); } catch (e) {}
+            }
+            updateDeepSidebarState();
+        }
+
+        function toggleStudyMode() {
+            const btn = document.getElementById('mode-toggle-btn');
+            if (currentMode === 'standard') {
+                if (typeof javaDeepData === 'undefined' || !Array.isArray(javaDeepData) || !javaDeepData.length) {
+                    alert("Please ensure 'java-deep-data.js' is in the same folder.");
+                    return;
+                }
+                currentMode = 'deep';
+                if (btn) btn.innerHTML = '📘 Quick Notes';
+                sidebar.classList.add('deep-sidebar');
+                if (window.innerWidth <= 768) {
+                    sidebar.classList.add('collapsed');
+                } else {
+                    sidebar.classList.remove('collapsed');
+                }
+                syncDrawerBackdrop();
+                initDeepMode();
+            } else {
+                currentMode = 'standard';
+                if (btn) btn.innerHTML = '🚀 Deep Mode';
+                sidebar.classList.remove('deep-sidebar');
+                syncDrawerBackdrop();
+                restoreStandardSidebar();
+                loadDashboard();
+            }
+        }
+
+        function restoreStandardSidebar() {
+            const homeBtn = document.getElementById('home-btn');
+            if (homeBtn) homeBtn.style.display = 'flex';
+            document.getElementById('deep-progress-wrap')?.remove();
+            buildStandardSidebarButtons();
+        }
+
+        function buildDeepFlatIndex() {
+            flatDeepLessons = [];
+            if (typeof javaDeepData === 'undefined') return;
+            javaDeepData.forEach((mod, mIdx) => {
+                (mod.lessons || []).forEach((lesson, lIdx) => {
+                    flatDeepLessons.push({
+                        ...lesson,
+                        track: lesson.track || mod.track || 'BASICS',
+                        moduleTitle: mod.moduleTitle,
+                        mIdx,
+                        lIdx
+                    });
+                });
+            });
+        }
+
+        function renderDeepSidebar() {
+            navContainer.innerHTML = '';
+            javaDeepData.forEach((mod, mIdx) => {
+                const modLessons = flatDeepLessons
+                    .map((l, fIdx) => ({ l, fIdx }))
+                    .filter(item => item.l.mIdx === mIdx && (activeTrackFilter === 'ALL' || item.l.track === activeTrackFilter));
+                if (!modLessons.length) return;
+
+                const isCurrentMod = flatDeepLessons[currentDeepIdx]?.mIdx === mIdx;
+                const group = document.createElement('div');
+                group.className = 'acc-group';
+
+                const header = document.createElement('button');
+                header.className = 'acc-header' + (isCurrentMod ? ' open' : '');
+                header.id = `acc-hdr-${mIdx}`;
+                header.innerHTML = `<span>${escapeHtml(mod.moduleTitle)}</span><span class="acc-arrow">▶</span>`;
+
+                const body = document.createElement('div');
+                body.className = 'acc-body' + (isCurrentMod ? ' open' : '');
+                body.id = `acc-body-${mIdx}`;
+
+                header.onclick = () => {
+                    header.classList.toggle('open');
+                    body.classList.toggle('open');
+                };
+
+                modLessons.forEach(({ l, fIdx }) => {
+                    const subBtn = document.createElement('button');
+                    subBtn.className = 'sub-nav-btn' + (fIdx === currentDeepIdx ? ' active' : '');
+                    subBtn.id = `deep-btn-${fIdx}`;
+                    subBtn.dataset.lessonId = l.id;
+                    subBtn.innerHTML = `<span>${fIdx + 1}. ${escapeHtml(l.title)}</span><span class="done-tick"></span>`;
+                    subBtn.onclick = () => loadDeepLesson(fIdx);
+                    body.appendChild(subBtn);
+                });
+
+                group.appendChild(header);
+                group.appendChild(body);
+                navContainer.appendChild(group);
+            });
+            updateDeepSidebarState();
+        }
+
+        function initDeepMode() {
+            buildDeepFlatIndex();
+            const homeBtn = document.getElementById('home-btn');
+            if (homeBtn) homeBtn.style.display = 'none';
+
+            document.getElementById('deep-progress-wrap')?.remove();
+            const progWrap = document.createElement('div');
+            progWrap.id = 'deep-progress-wrap';
+            progWrap.className = 'deep-progress-wrap';
+            progWrap.innerHTML = `
+                <button class="nav-btn" style="padding:8px 10px; margin-bottom:8px; background:#ffffff; border:1px solid var(--border); color:var(--primary); font-size:0.84rem;" onclick="toggleStudyMode()">⬅️ Back to Quick Chapters</button>
+                <div class="deep-progress-text">
+                    <span>Java Lab Progress</span>
+                    <span id="deep-prog-label">0%</span>
+                </div>
+                <div class="deep-progress-track">
+                    <div class="deep-progress-fill" id="deep-prog-fill"></div>
+                </div>`;
+            navContainer.parentNode.insertBefore(progWrap, navContainer);
+
+            renderDeepSidebar();
+            loadDeepLesson(0);
+        }
+
+        function openDeepTrack(track) {
+            activeTrackFilter = track || 'ALL';
+            const firstMatch = flatDeepLessons.findIndex(l => activeTrackFilter === 'ALL' || l.track === activeTrackFilter);
+            const targetIdx = firstMatch !== -1 ? firstMatch : 0;
+            renderDeepSidebar();
+            loadDeepLesson(targetIdx);
+        }
+
+        function updateDeepSidebarState() {
+            const done = getCompletedLessons();
+            const total = flatDeepLessons.length || 1;
+            const pct = Math.round((done.filter(id => flatDeepLessons.some(l => l.id === id)).length / total) * 100);
+            const fill = document.getElementById('deep-prog-fill');
+            const label = document.getElementById('deep-prog-label');
+            if (fill) fill.style.width = pct + '%';
+            if (label) label.innerText = `${pct}%`;
+
+            document.querySelectorAll('.sub-nav-btn').forEach(btn => {
+                const tick = btn.querySelector('.done-tick');
+                if (tick) tick.innerText = done.includes(btn.dataset.lessonId) ? '✅' : '';
+            });
+        }
+
+        function loadDeepLesson(idx) {
+            if (idx < 0 || idx >= flatDeepLessons.length) return;
+            currentView = 'deep';
+            currentDeepIdx = idx;
+            const lesson = flatDeepLessons[idx];
+
+            renderDeepSidebar();
+
+            const prevDisabled = idx === 0 ? 'disabled' : '';
+            const nextDisabled = idx === flatDeepLessons.length - 1 ? 'disabled' : '';
+            const renderNavBar = (extraClass) => `
+                <div class="deep-nav-bar ${extraClass || ''}">
+                    <button class="deep-step-btn" ${prevDisabled} onclick="loadDeepLesson(${idx - 1})">❮ Prev</button>
+                    <span class="deep-nav-bar-count" style="font-size:0.84rem; color:var(--text-muted); font-weight:700;">Lesson ${idx + 1} / ${flatDeepLessons.length}</span>
+                    <button class="deep-step-btn primary" ${nextDisabled} onclick="markLessonComplete('${lesson.id}'); loadDeepLesson(${idx + 1})">Next ❯</button>
+                </div>`;
+
+            const jumpOptions = javaDeepData.map((mod, mIdx) => {
+                const opts = flatDeepLessons
+                    .map((l, fIdx) => (l.mIdx === mIdx && (activeTrackFilter === 'ALL' || l.track === activeTrackFilter))
+                        ? `<option value="${fIdx}" ${fIdx === idx ? 'selected' : ''}>${fIdx + 1}. ${escapeHtml(l.title)}</option>`
+                        : '')
+                    .join('');
+                return opts ? `<optgroup label="${escapeHtml(mod.moduleTitle)}">${opts}</optgroup>` : '';
+            }).join('');
+
+            const doneList = getCompletedLessons();
+            const doneCount = doneList.filter(id => flatDeepLessons.some(l => l.id === id)).length;
+            const pctNow = Math.round((doneCount / (flatDeepLessons.length || 1)) * 100);
+            const trackLabel = TRACK_LABELS[lesson.track] || lesson.track;
+
+            let html = `<div class="content-wrapper clean-canvas"><div class="note-section allow-select">`;
+            html += renderNavBar('');
+            html += `
+            <div class="deep-inline-bar">
+                <div class="deep-inline-top">
+                    <div class="deep-track-pills">
+                        <button class="deep-track-pill ${activeTrackFilter === 'ALL' ? 'active' : ''}" onclick="openDeepTrack('ALL')">All (${flatDeepLessons.length})</button>
+                        <button class="deep-track-pill ${activeTrackFilter === 'BASICS' ? 'active' : ''}" onclick="openDeepTrack('BASICS')">Core Java</button>
+                        <button class="deep-track-pill ${activeTrackFilter === 'OOP' ? 'active' : ''}" onclick="openDeepTrack('OOP')">OOP</button>
+                        <button class="deep-track-pill ${activeTrackFilter === 'DATA_FILES' ? 'active' : ''}" onclick="openDeepTrack('DATA_FILES')">Collections</button>
+                        <button class="deep-track-pill ${activeTrackFilter === 'ADVANCED' ? 'active' : ''}" onclick="openDeepTrack('ADVANCED')">Advanced</button>
+                    </div>
+                    <select class="deep-lesson-select" onchange="loadDeepLesson(Number(this.value))" aria-label="Jump to lesson">
+                        ${jumpOptions}
+                    </select>
+                </div>
+                <div class="deep-inline-progress">
+                    <div class="deep-progress-track">
+                        <div class="deep-progress-fill" style="width:${pctNow}%;"></div>
+                    </div>
+                    <span>${doneCount} / ${flatDeepLessons.length} Done (${pctNow}%)</span>
+                </div>
+            </div>
+            <div class="chapter-header">
+                <span class="card-badge ${lesson.track}">${escapeHtml(trackLabel)} • ${escapeHtml(lesson.moduleTitle)}</span>
+                <h1>${idx + 1}. ${escapeHtml(lesson.title)}</h1>
+            </div>
+            <div class="topic-card">`;
+
+            if (lesson.intro) html += `<p>${lesson.intro}</p>`;
+            if (lesson.analogy) html += `<div class="deep-analogy"><strong>💡 Think of it like this:</strong> ${lesson.analogy}</div>`;
+
+            (lesson.sections || []).forEach((sec, sIdx) => {
+                if (sec.heading) html += `<h3 style="margin-top:20px;">${sec.heading}</h3>`;
+                if (sec.text) html += `<p>${sec.text}</p>`;
+                if (sec.bullets && sec.bullets.length) {
+                    html += `<ul>${sec.bullets.map(b => `<li>${b}</li>`).join('')}</ul>`;
+                }
+                if (sec.table) {
+                    html += `<div class="table-scroll"><table class="deep-table"><thead><tr>${sec.table.headers.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>`;
+                    sec.table.rows.forEach(r => {
+                        html += `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`;
+                    });
+                    html += `</tbody></table></div>`;
+                }
+                if (sec.code) {
+                    const outId = `deep-out-${idx}-${sIdx}`;
+                    const preId = `deep-pre-${idx}-${sIdx}`;
+                    html += `
+                    <div class="deep-code-card">
+                        <div class="deep-code-header">
+                            <span>☕ ${escapeHtml(sec.codeTitle || 'Java Program')}</span>
+                            <div class="deep-code-actions">
+                                <button class="deep-mini-btn" onclick="copyDeepCode('${preId}', this)">📋 Copy</button>
+                                ${sec.output !== undefined ? `<button class="deep-mini-btn run-btn" onclick="toggleDeepOutput('${outId}')">▶ Run &amp; Output</button>` : ''}
+                            </div>
+                        </div>
+                        <pre class="deep-code-pre" id="${preId}"><code>${escapeHtml(sec.code)}</code></pre>
+                        ${sec.output !== undefined ? `
+                        <div class="deep-output-box" id="${outId}">
+                            <div style="color:#94a3b8; font-size:0.78rem; margin-bottom:6px;">CONSOLE OUTPUT:</div>
+                            <pre>${escapeHtml(sec.output)}</pre>
+                            ${sec.dryRun ? `<div class="deep-dryrun"><strong>🔍 Step-by-Step Dry Run:</strong><br>${sec.dryRun}</div>` : ''}
+                        </div>` : ''}
+                    </div>`;
+                }
+                if (sec.tip) html += `<div class="deep-tip-box"><strong>✅ Pro Tip:</strong> ${sec.tip}</div>`;
+            });
+
+            if (lesson.exercise) {
+                html += renderDeepExercise(lesson.id, lesson.exercise);
+            }
+
+            html += `</div>`;
+            html += renderNavBar('deep-nav-bar-bottom');
+            html += `</div></div>`;
+
+            contentDisplay.innerHTML = html;
+            contentDisplay.scrollTop = 0;
+            progressBar.style.width = '0%';
+
+            if (window.innerWidth <= 768) {
+                sidebar.classList.add('collapsed');
+                syncDrawerBackdrop();
+            }
+        }
+
+        function renderDeepExercise(lessonId, ex) {
+            if (ex.type === 'blank') {
+                let codeHtml = escapeHtml(ex.template);
+                ex.answers.forEach((ans, i) => {
+                    codeHtml = codeHtml.replace(`___${i}___`, `<input type="text" class="deep-blank-input" id="ex-blank-${i}" placeholder="?" autocomplete="off">`);
+                });
+                return `
+                <div class="deep-exercise-box">
+                    <h4>🧪 Try Yourself: ${escapeHtml(ex.prompt)}</h4>
+                    <div class="deep-blank-code">${codeHtml}</div>
+                    <div class="deep-ex-btns">
+                        <button class="deep-step-btn primary" onclick="checkDeepBlanks('${lessonId}')">✔ Check Answer</button>
+                        <button class="deep-mini-btn" onclick="document.getElementById('deep-ex-hint').style.display='block'">💡 Hint</button>
+                        <button class="deep-mini-btn" onclick="revealDeepBlanks()">👁 Show Answer</button>
+                    </div>
+                    <p id="deep-ex-hint" style="display:none; color:#0369a1; margin-top:10px;"><strong>Hint:</strong> ${escapeHtml(ex.hint)}</p>
+                    <div id="deep-ex-feedback" class="deep-ex-feedback"></div>
+                </div>`;
+            }
+
+            if (ex.type === 'mcq') {
+                const optsHtml = ex.options.map((opt, i) =>
+                    `<button class="deep-mcq-opt" onclick="checkDeepMcq('${lessonId}', ${i}, ${ex.correctIndex}, this)">${escapeHtml(opt)}</button>`
+                ).join('');
+                return `
+                <div class="deep-exercise-box">
+                    <h4>🧪 Java Mastery Check: ${escapeHtml(ex.prompt)}</h4>
+                    <div>${optsHtml}</div>
+                    <div id="deep-ex-feedback" class="deep-ex-feedback"></div>
+                </div>`;
+            }
+            return '';
+        }
+
+        function checkDeepBlanks(lessonId) {
+            const ex = flatDeepLessons[currentDeepIdx].exercise;
+            let allCorrect = true;
+            ex.answers.forEach((ans, i) => {
+                const inp = document.getElementById(`ex-blank-${i}`);
+                const val = (inp.value || '').trim().replace(/\s+/g, ' ');
+                const isMatch = val.toLowerCase() === ans.toLowerCase();
+                if (isMatch) {
+                    inp.style.borderColor = '#16a34a';
+                    inp.style.background = '#dcfce7';
+                } else {
+                    inp.style.borderColor = '#ef4444';
+                    inp.style.background = '#fee2e2';
+                    allCorrect = false;
+                }
+            });
+            const fb = document.getElementById('deep-ex-feedback');
+            if (allCorrect) {
+                fb.style.color = '#16a34a';
+                fb.innerHTML = '🎉 Correct! Lesson marked as completed.';
+                markLessonComplete(lessonId);
+            } else {
+                fb.style.color = '#ef4444';
+                fb.innerHTML = '❌ Not quite! Check the red box(es) or click Hint.';
+            }
+        }
+
+        function revealDeepBlanks() {
+            const ex = flatDeepLessons[currentDeepIdx].exercise;
+            ex.answers.forEach((ans, i) => {
+                const inp = document.getElementById(`ex-blank-${i}`);
+                inp.value = ans;
+                inp.style.borderColor = '#0284c7';
+                inp.style.background = '#e0f2fe';
+            });
+        }
+
+        function checkDeepMcq(lessonId, picked, correct, btnEl) {
+            const ex = flatDeepLessons[currentDeepIdx].exercise;
+            const fb = document.getElementById('deep-ex-feedback');
+            document.querySelectorAll('.deep-mcq-opt').forEach(b => b.disabled = true);
+            if (picked === correct) {
+                btnEl.classList.add('correct');
+                fb.style.color = '#16a34a';
+                fb.innerHTML = `🎉 Correct! ${escapeHtml(ex.explanation || '')}`;
+                markLessonComplete(lessonId);
+            } else {
+                btnEl.classList.add('wrong');
+                document.querySelectorAll('.deep-mcq-opt')[correct].classList.add('correct');
+                fb.style.color = '#ef4444';
+                fb.innerHTML = `❌ Incorrect. ${escapeHtml(ex.explanation || '')}`;
+            }
+        }
+
+        function toggleDeepOutput(id) {
+            const el = document.getElementById(id);
+            if (el) el.classList.toggle('show');
+        }
+
+        function copyDeepCode(preId, btn) {
+            const text = document.getElementById(preId).innerText;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(() => {
+                    const old = btn.innerText;
+                    btn.innerText = '✅ Copied';
+                    setTimeout(() => { btn.innerText = old; }, 1500);
+                }).catch(() => {});
+            } else {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+                const old = btn.innerText;
+                btn.innerText = '✅ Copied';
+                setTimeout(() => { btn.innerText = old; }, 1500);
+            }
+        }
+
+        window.loadContent = loadContent;
+        window.loadDeepLesson = loadDeepLesson;
+        window.loadDashboard = loadDashboard;
+        window.getCourseData = getCourseData;
+
+        initApp();
+    </script>
+</body>
+</html>
